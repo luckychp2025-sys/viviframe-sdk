@@ -12,4 +12,4 @@ const notices=await Promise.all(sources.map(async p=>p.replace('node_modules/','
 const notice=notices.join('\n\n====\n\n');
 await fs.writeFile('dist/THIRD-PARTY-NOTICES.txt',notice);
 html=html.replace('</head>',()=>'<script type="text/plain" id="third-party-notices">'+notice.replace(/<\/script/gi,'<\\/script')+'</script></head>');
-await fs.writeFile('dist/Sei-Avatar-SDK-v0.1.html',html);
+await fs.writeFile('dist/ViviFrame-Studio-v0.2.html',html);

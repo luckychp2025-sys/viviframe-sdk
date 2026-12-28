@@ -10,11 +10,19 @@ export function normalizeReply(value){
  if(!value||typeof value.text!=='string'||!value.text.trim()||value.text.length>4000)throw new Error('Invalid reply');
  return {text:value.text.trim(),emotion:EMOTIONS.includes(value.emotion)?value.emotion:'neutral',intensity:Number.isFinite(value.intensity)?clamp(value.intensity):.6};
 }
-export function mockReply(message){
- const s=validateMessage(message);
- if(/안녕|こんにちは|hello|hi\b/i.test(s))return normalizeReply({text:/[가-힣]/.test(s)?'안녕하세요! 저는 세이 아바타 SDK의 테스트 캐릭터예요. 오늘은 무엇을 해볼까요?':/[぀-ヿ]/.test(s)?'こんにちは。アバター SDK のテストキャラクターです。':'Hello! This is the SDK’s local demo. What shall we explore?',emotion:'happy',intensity:.8});
- if(/슬퍼|sad|悲しい/i.test(s))return normalizeReply({text:'천천히 이야기해도 괜찮아요. 무엇이 있었나요?',emotion:'sad',intensity:.6});
- return normalizeReply({text:'메시지를 받았어요. 지금은 로컬 데모 모드라 실제 AI 응답 대신 표정과 동작을 시연하고 있어요.',emotion:'relaxed',intensity:.6});
+const samples = {
+  ko: ['안녕하세요! 오늘은 어떤 걸 함께 해볼까요?', '천천히 이야기해도 괜찮아요. 무슨 일이 있었나요?', '로컬 데모에서는 미리 준비된 답변과 표정을 보여드려요.'],
+  ja: ['こんにちは。今日は何を試してみますか？', 'ゆっくりで大丈夫です。何がありましたか？', 'ローカルデモではサンプルの返事と表情をお見せします。'],
+  en: ['Hello! What shall we explore today?', 'Take your time. What happened?', 'This offline demo uses sample replies to show how the avatar responds.']
+};
+
+export function mockReply(message, language) {
+  const s = validateMessage(message);
+  const auto = /[가-힣]/.test(s) ? 'ko' : /[぀-ヿ]/.test(s) ? 'ja' : 'en';
+  const lines = samples[Object.hasOwn(samples, language) ? language : auto];
+  if (/안녕|こんにちは|hello|\bhi\b/i.test(s)) return {text: lines[0], emotion: 'happy', intensity: .8};
+  if (/슬퍼|sad|悲しい/i.test(s)) return {text: lines[1], emotion: 'sad', intensity: .6};
+  return {text: lines[2], emotion: 'relaxed', intensity: .6};
 }
 export class AvatarRuntime{
  constructor(){this.state='idle';this.emotion='neutral';this.intensity=0;this.mouth=0;this.t=0;this.values=Object.fromEntries(EXPRESSIONS.map(k=>[k,0]));}

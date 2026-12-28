@@ -1,24 +1,149 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SEI / Avatar SDK</title></head><body>
-<div class="shell">
- <header><div class="brand"><span class="mark">S<span>.</span></span><div><h1>SEI <small>AVATAR STUDIO</small></h1><span class="sub">Model-independent runtime</span></div></div><div class="tag"><span class="dot"></span> SDK v0.1 <span class="sep">|</span> PUBLIC PREVIEW</div></header>
- <main>
- <section class="stage-card">
-  <div class="stage-top"><div><div class="eyebrow">01 / LIVE PREVIEW</div><h2>Avatar sandbox<span>.</span></h2></div><span class="pill" id="state" data-state="idle">IDLE</span></div>
-  <div id="viewport" class="viewport"><canvas id="canvas" aria-label="3D avatar viewport"></canvas><div class="view-label"><span class="dot"></span><b id="modelLabel">NEUTRAL TEST AVATAR</b><small id="modelType">SDK PROXY · NOT THE FINAL SEI MODEL</small></div><div class="view-help">Drag to orbit · Scroll to zoom</div><div id="renderError" role="alert" hidden></div></div>
-  <div class="stage-bottom"><span><b>MODEL</b> <span id="modelName">SDK proxy</span></span><div><button class="ghost" id="resetCamera">Reset view</button><button class="ghost" id="resetAvatar">Reset avatar</button></div></div>
- </section>
- <aside class="panel">
-  <div class="eyebrow">02 / RUNTIME</div><h2>Control deck</h2>
-  <div class="section"><div class="label"><span>MODEL IMPORT</span><small>GLB / VRM</small></div><label class="drop" id="fileLabel"><input id="modelFile" type="file" accept=".glb,.vrm"><span class="upload-icon">+</span><b>Load local model</b><small>100 MB maximum · embedded textures</small></label><p id="modelError" class="feedback" role="alert"></p><p class="caption">Model bytes stay in your browser.</p></div>
-  <div class="section"><div class="label"><span>EXPRESSION</span><small id="emotionLabel">NEUTRAL</small></div><div id="emotions" class="grid"></div><label class="range">Intensity <input id="intensity" type="range" min="0" max="1" step=".05" value=".7"><output id="intensityValue">70%</output></label></div>
-  <div class="section"><div class="label"><span>CAPABILITIES</span><small>Detected</small></div><div class="chips" id="capabilities"></div><p class="caption" id="capNote">Proxy supports test facial motion. Imported assets use their own expressions.</p><label id="clipGroup" class="clip" hidden>Animation clip<select id="clips"></select></label></div>
-  <div class="section last"><div class="label"><span>VOICE</span><small>Local browser TTS</small></div><label class="switch"><input type="checkbox" id="voice" checked> Speak replies</label><button class="ghost full" id="replay" disabled>Replay last reply</button><p class="caption" id="voiceStatus">Browser voice availability depends on device.</p></div>
- </aside>
- <section class="dialog-card"><div class="dialog-head"><div><div class="eyebrow">03 / CONVERSATION</div><h2>Talk to the avatar</h2></div><label class="provider"><span>Provider</span><select id="provider"><option value="mock">Offline demo</option><option value="grok">Grok · local server</option></select></label></div>
-  <div class="notice" id="providerNotice">Offline demo mode · No AI provider requests. Sample replies are generated locally.</div>
-  <div id="conversation" class="conversation" role="log" aria-live="polite"><div class="msg bot"><span>SDK DEMO</span><p>안녕하세요! 테스트 아바타입니다. 인사하거나 표정을 선택해 보세요.</p></div></div>
-  <form id="chatForm"><input id="message" maxlength="1000" autocomplete="off" placeholder="안녕, 오늘 기분은 어때?" aria-label="Message"><button id="send" type="submit">Send <span>↗</span></button><button type="button" class="ghost" id="stop">Stop</button></form>
- </section>
- </main><footer><span>SEI / AVATAR SDK</span><span>SOURCE PREVIEW · NO PRODUCTION ASSETS INCLUDED</span></footer>
-</div><script type="module" src="/src/studio.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101415">
+  <title>ViviFrame Studio</title>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><path d="m2 6 2 2 4-5m3 3h10m-10 6h10M2 16l2 2 4-5m3 5h10"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-center" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7m-2-7V4m0 7h7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  </svg>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 38 32" aria-hidden="true"><path fill="#86dbca" d="M0 2h10l12 28H12z"/><path fill="#c5f88c" d="M26 2h10L22 30H12z"/><path fill="#101415" d="M17 20l5 10-5-4z" opacity=".28"/></svg>
+        <h1>ViviFrame <span>Studio</span></h1>
+      </div>
+      <div class="top-meta"><span id="connection">Offline demo</span><span class="version">SDK v0.2</span></div>
+    </header>
+
+    <main>
+      <section class="stage card" aria-label="Avatar preview">
+        <div id="viewport">
+          <canvas id="canvas" aria-label="3D avatar. Drag to orbit and scroll to zoom."></canvas>
+          <div class="identity">
+            <div id="state" data-state="idle" role="status">IDLE</div>
+            <h2 id="companionName" dir="auto">NERI</h2>
+            <span id="modelLabel">Neutral test avatar</span>
+          </div>
+          <div class="view-tools">
+            <button id="loadModel"><svg><use href="#i-import"/></svg>Load model</button>
+            <input id="modelFile" type="file" accept=".glb,.vrm" hidden>
+          </div>
+          <div class="view-hint"><svg><use href="#i-orbit"/></svg>Drag to orbit · Scroll to zoom</div>
+          <button class="icon" id="resetCamera" aria-label="Reset view" title="Reset view"><svg><use href="#i-center"/></svg></button>
+          <p id="modelError" role="alert"></p>
+          <p id="renderError" role="alert" hidden></p>
+        </div>
+        <div id="emotions" role="group" aria-label="Preview expression"></div>
+      </section>
+
+      <aside class="card inspector" aria-label="Studio controls">
+        <nav aria-label="Studio panels">
+          <button id="chatTab" data-panel="chat" aria-controls="chat"><svg><use href="#i-chat"/></svg>Chat</button>
+          <button data-panel="profile" aria-controls="profile"><svg><use href="#i-profile"/></svg>Profile</button>
+          <button data-panel="avatar" aria-controls="avatar"><svg><use href="#i-cube"/></svg>Avatar</button>
+          <button data-panel="tasks" aria-controls="tasks"><svg><use href="#i-tasks"/></svg>Tasks</button>
+        </nav>
+        <section id="profile" class="pane">
+          <h2>Companion profile</h2>
+          <p class="sub">Customize how your companion responds.</p>
+          <form id="profileForm">
+            <div class="profile-row">
+              <label>Name<input id="profileName" required maxlength="40" autocomplete="off" dir="auto"></label>
+              <label>Reply language<select id="language"><option value="ko">한국어</option><option value="ja">日本語</option><option value="en">English</option></select></label>
+            </div>
+            <label><span class="line">Personality <small id="count"></small></span>
+              <textarea id="personality" rows="3" maxlength="500" placeholder="Describe a conversational style" dir="auto"></textarea>
+            </label>
+            <p class="hint">Shared with Grok only when you select it and send a message. Leave out secrets.</p>
+            <label class="slider"><span class="line">Emotion strength <output id="scaleValue" for="emotionScale"></output></span>
+              <input id="emotionScale" type="range" min="0" max="1" step="any">
+            </label>
+            <div class="voice">
+              <label class="line"><span><svg><use href="#i-voice"/></svg>Speak replies</span><input id="voice" type="checkbox" role="switch"></label>
+              <p class="hint" id="voiceStatus"></p>
+            </div>
+            <button type="submit" class="primary full" id="saveProfile"><svg><use href="#i-check"/></svg>Save profile</button>
+          </form>
+          <p id="profileStatus" role="status"></p>
+          <div class="file-actions">
+            <button id="importProfile"><svg><use href="#i-import"/></svg>Import JSON</button>
+            <input id="profileFile" type="file" accept=".json,application/json" hidden>
+            <button id="exportProfile"><svg><use href="#i-export"/></svg>Export JSON</button>
+          </div>
+        </section>
+
+        <section id="avatar" class="pane" hidden>
+          <h2>Avatar settings</h2>
+          <p class="sub">Use a self-contained GLB or VRM up to 100 MB.</p>
+          <div class="model-info">
+            <svg><use href="#i-cube"/></svg><div><b id="modelName"></b><small id="modelType"></small></div>
+          </div>
+          <div class="pair"><button id="chooseModel"><svg><use href="#i-import"/></svg>Load model</button><button id="resetAvatar">Reset avatar</button></div>
+          <p class="hint">Models stay in this tab. Reloading restores the test avatar.</p>
+          <label id="clipGroup" hidden>Animation clip<select id="clips"></select></label>
+          <h3>Detected channels</h3>
+          <div id="capabilities"></div>
+          <p class="hint" id="capNote"></p>
+          <label class="slider"><span class="line">Preview intensity <output id="intensityValue" for="intensity">70%</output></span>
+            <input id="intensity" type="range" min="0" max="1" step=".05" value=".7">
+          </label>
+          <p class="hint">Current signal · <span id="emotionLabel">NEUTRAL</span></p>
+        </section>
+
+        <section id="tasks" class="pane" hidden>
+          <div class="line"><h2>Workspace</h2><span class="badge">SIMULATED</span></div>
+          <p class="sub">Practice reviewing a task. No tools run and nothing leaves this tab.</p>
+          <form id="taskForm">
+            <label>Task title<input id="taskTitle" required maxlength="200" autocomplete="off" value="Prepare a project check-in" dir="auto"></label>
+            <button class="primary full" id="submitTask" type="submit">Queue task</button>
+          </form>
+          <ol class="steps" id="steps">
+            <li>Queued</li><li>Running</li><li>Review</li><li>Completed</li>
+          </ol>
+          <div id="taskResult" role="status">
+            <strong id="taskState">Ready to simulate</strong>
+            <p id="taskSummary">Queue a task, then step through a sample result. Only you can accept it.</p>
+          </div>
+          <div id="taskActions" hidden>
+            <button id="advanceTask" class="primary full"></button>
+            <button id="failTask" class="full">Simulate failure</button>
+          </div>
+          <p id="taskError" role="alert"></p>
+        </section>
+      </aside>
+
+      <section class="card conversation-panel" id="chat">
+        <div class="line">
+          <h2><svg><use href="#i-chat"/></svg>Conversation</h2>
+          <select id="provider" aria-label="Conversation provider"></select>
+        </div>
+        <div id="providerNotice" role="status" hidden></div>
+        <div id="conversation" role="log" aria-live="polite"></div>
+        <form id="chatForm">
+          <input id="message" required maxlength="1000" autocomplete="off" placeholder="Message your companion…" aria-label="Message" dir="auto">
+          <button class="icon" type="button" id="replay" disabled aria-label="Replay last reply" title="Replay last reply"><svg><use href="#i-replay"/></svg></button>
+          <button class="icon" type="button" id="stop" disabled aria-label="Stop" title="Stop"><svg><use href="#i-stop"/></svg></button>
+          <button class="primary icon" id="send" type="submit" aria-label="Send" title="Send"><svg><use href="#i-send"/></svg></button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/src/studio.js"></script>
+</body>
+</html>
