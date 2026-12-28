@@ -24,15 +24,24 @@ export interface AvatarAdapter {
 }
 export function validateMessage(value:unknown):string;
 export function normalizeReply(value:unknown):Reply;
-export function mockReply(message:string):Reply;
+export function mockReply(message:string, language?:CompanionProfile["language"]):Reply;
 export function validateGLB(input:ArrayBuffer|Uint8Array):true;
 export function resolveMorphs(dict?:Record<string,number>):Partial<Record<Expression,number[]>>;
 export function inspectGLB(input:ArrayBuffer|Uint8Array):Record<string,unknown>;
 export function createMorphDriver(scene:Object3D):{capabilities:Expression[];apply(values:Partial<FaceFrame>):void};
 export function loadAvatarFile(file:File):Promise<AvatarAdapter>;
 export function createProxyAvatar():AvatarAdapter;
-export function askProvider(message:string, options?:{mode?:'mock'|'grok';history?:ConversationTurn[];signal?:AbortSignal;fetchImpl?:typeof fetch}):Promise<Reply>;
-export function makeGrokRequest(message:string,history?:ConversationTurn[]):Record<string,unknown>;
+export type ProviderId = 'mock' | 'grok';
+export interface ProviderInfo { id: ProviderId; label: string; requiresServer: boolean }
+export function listProviders(): ProviderInfo[];
+export function askProvider(message: string, options?: {
+  mode?: ProviderId;
+  history?: ConversationTurn[];
+  signal?: AbortSignal;
+  fetchImpl?: typeof fetch;
+  profile?: Partial<CompanionProfile>;
+}): Promise<Reply>;
+export function makeGrokRequest(message:string,history?:ConversationTurn[],profile?:Partial<CompanionProfile>):Record<string,unknown>;
 export function parseGrokResult(response:unknown):Reply;
 
 export function selectLocalVoice(voices:SpeechSynthesisVoice[],lang:string):SpeechSynthesisVoice|null;

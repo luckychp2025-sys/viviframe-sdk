@@ -13,7 +13,7 @@ const server=http.createServer(async(req,res)=>{
    if(!key)return json(res,503,{error:'Grok is disabled — set XAI_API_KEY on local server; no credentials in browser.'});
    last=last.filter(t=>Date.now()-t<60000);if(active||last.length>=6)return json(res,429,{error:'Local request limit reached'});
    let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>16000)return json(res,413,{error:'Request too large'});chunks.push(chunk)}
-   let payload,request;try{payload=JSON.parse(Buffer.concat(chunks).toString());request=makeGrokRequest(payload.message,Array.isArray(payload.history)?payload.history:[])}catch{return json(res,400,{error:'Invalid message'})}
+   let payload,request;try{payload=JSON.parse(Buffer.concat(chunks).toString());request=makeGrokRequest(payload.message,Array.isArray(payload.history)?payload.history:[],payload.profile)}catch{return json(res,400,{error:'Invalid message'})}
    if(active||last.length>=6)return json(res,429,{error:'Local request limit reached'});
    active=true;last.push(Date.now());try{
     const r=await fetch('https://api.grok.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(request),signal:AbortSignal.timeout(30000)});
@@ -25,4 +25,4 @@ const server=http.createServer(async(req,res)=>{
   if(!target.startsWith(path.resolve(root)+path.sep))return json(res,403,{error:'Invalid path'});
   const data=await fs.readFile(target);res.writeHead(200,{'content-type':types[path.extname(target)]||'application/octet-stream','x-content-type-options':'nosniff','cache-control':'no-store'});res.end(data);
  }catch{return json(res,404,{error:'Not found'})}
-});server.listen(port,'127.0.0.1',()=>console.log('Sei SDK local server: http://127.0.0.1:'+port+' | Grok '+(key?'enabled (usage billed by provider)':'disabled')));
+});server.listen(port,'127.0.0.1',()=>console.log('ViviFrame local server: http://127.0.0.1:'+port+' | Grok '+(key?'enabled (usage billed by provider)':'disabled')));
