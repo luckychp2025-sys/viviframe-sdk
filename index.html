@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SEI / Avatar SDK</title></head><body>
+<div class="shell">
+ <header><div class="brand"><span class="mark">S<span>.</span></span><div><h1>SEI <small>AVATAR STUDIO</small></h1><span class="sub">Model-independent runtime</span></div></div><div class="tag"><span class="dot"></span> SDK v0.1 <span class="sep">|</span> PUBLIC PREVIEW</div></header>
+ <main>
+ <section class="stage-card">
+  <div class="stage-top"><div><div class="eyebrow">01 / LIVE PREVIEW</div><h2>Avatar sandbox<span>.</span></h2></div><span class="pill" id="state" data-state="idle">IDLE</span></div>
+  <div id="viewport" class="viewport"><canvas id="canvas" aria-label="3D avatar viewport"></canvas><div class="view-label"><span class="dot"></span><b id="modelLabel">NEUTRAL TEST AVATAR</b><small id="modelType">SDK PROXY · NOT THE FINAL SEI MODEL</small></div><div class="view-help">Drag to orbit · Scroll to zoom</div><div id="renderError" role="alert" hidden></div></div>
+  <div class="stage-bottom"><span><b>MODEL</b> <span id="modelName">SDK proxy</span></span><div><button class="ghost" id="resetCamera">Reset view</button><button class="ghost" id="resetAvatar">Reset avatar</button></div></div>
+ </section>
+ <aside class="panel">
+  <div class="eyebrow">02 / RUNTIME</div><h2>Control deck</h2>
+  <div class="section"><div class="label"><span>MODEL IMPORT</span><small>GLB / VRM</small></div><label class="drop" id="fileLabel"><input id="modelFile" type="file" accept=".glb,.vrm"><span class="upload-icon">+</span><b>Load local model</b><small>100 MB maximum · embedded textures</small></label><p id="modelError" class="feedback" role="alert"></p><p class="caption">Model bytes stay in your browser.</p></div>
+  <div class="section"><div class="label"><span>EXPRESSION</span><small id="emotionLabel">NEUTRAL</small></div><div id="emotions" class="grid"></div><label class="range">Intensity <input id="intensity" type="range" min="0" max="1" step=".05" value=".7"><output id="intensityValue">70%</output></label></div>
+  <div class="section"><div class="label"><span>CAPABILITIES</span><small>Detected</small></div><div class="chips" id="capabilities"></div><p class="caption" id="capNote">Proxy supports test facial motion. Imported assets use their own expressions.</p><label id="clipGroup" class="clip" hidden>Animation clip<select id="clips"></select></label></div>
+  <div class="section last"><div class="label"><span>VOICE</span><small>Local browser TTS</small></div><label class="switch"><input type="checkbox" id="voice" checked> Speak replies</label><button class="ghost full" id="replay" disabled>Replay last reply</button><p class="caption" id="voiceStatus">Browser voice availability depends on device.</p></div>
+ </aside>
+ <section class="dialog-card"><div class="dialog-head"><div><div class="eyebrow">03 / CONVERSATION</div><h2>Talk to the avatar</h2></div><label class="provider"><span>Provider</span><select id="provider"><option value="mock">Offline demo</option><option value="grok">Grok · local server</option></select></label></div>
+  <div class="notice" id="providerNotice">Offline demo mode · No AI provider requests. Sample replies are generated locally.</div>
+  <div id="conversation" class="conversation" role="log" aria-live="polite"><div class="msg bot"><span>SDK DEMO</span><p>안녕하세요! 테스트 아바타입니다. 인사하거나 표정을 선택해 보세요.</p></div></div>
+  <form id="chatForm"><input id="message" maxlength="1000" autocomplete="off" placeholder="안녕, 오늘 기분은 어때?" aria-label="Message"><button id="send" type="submit">Send <span>↗</span></button><button type="button" class="ghost" id="stop">Stop</button></form>
+ </section>
+ </main><footer><span>SEI / AVATAR SDK</span><span>SOURCE PREVIEW · NO PRODUCTION ASSETS INCLUDED</span></footer>
+</div><script type="module" src="/src/studio.js"></script></body></html>

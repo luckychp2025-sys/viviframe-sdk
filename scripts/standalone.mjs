@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';import path from 'node:path';
+let html=await fs.readFile('dist/index.html','utf8');
+const js=html.match(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/);
+const css=html.match(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/);
+if(!js||!css)throw new Error('Missing build assets');
+const safe=p=>path.join('dist',p.replace(/^\/?/,''));
+let script=await fs.readFile(safe(js[1]),'utf8');script=script.replace(/<\/script/gi,'<\\/script');
+const style=await fs.readFile(safe(css[1]),'utf8');
+html=html.replace(js[0],()=>'<script type="module">'+script+'</script>').replace(css[0],()=>'<style>'+style+'</style>');
+const sources=['node_modules/three/LICENSE',...((await fs.readdir('node_modules/@pixiv')).map(n=>'node_modules/@pixiv/'+n+'/LICENSE'))];
+const notices=await Promise.all(sources.map(async p=>p.replace('node_modules/','')+'\n'+await fs.readFile(p,'utf8')));
+const notice=notices.join('\n\n====\n\n');
+await fs.writeFile('dist/THIRD-PARTY-NOTICES.txt',notice);
+html=html.replace('</head>',()=>'<script type="text/plain" id="third-party-notices">'+notice.replace(/<\/script/gi,'<\\/script')+'</script></head>');
+await fs.writeFile('dist/Sei-Avatar-SDK-v0.1.html',html);
