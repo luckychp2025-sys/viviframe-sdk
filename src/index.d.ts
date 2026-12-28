@@ -36,3 +36,16 @@ export function makeGrokRequest(message:string,history?:ConversationTurn[]):Reco
 export function parseGrokResult(response:unknown):Reply;
 
 export function selectLocalVoice(voices:SpeechSynthesisVoice[],lang:string):SpeechSynthesisVoice|null;
+
+export interface CompanionProfile {
+  version: 1;
+  name: string;
+  language: 'ko' | 'ja' | 'en';
+  personality: string;
+  voiceEnabled: boolean;
+  emotionScale: number;
+}
+export const DEFAULT_PROFILE: Readonly<CompanionProfile>;
+export function normalizeProfile(input?: unknown): CompanionProfile;
+export function parseProfile(json: string): CompanionProfile;
+export function serializeProfile(profile: Partial<CompanionProfile>): string;
