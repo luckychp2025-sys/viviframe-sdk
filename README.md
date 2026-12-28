@@ -1,59 +1,81 @@
-# ViviFrame SDK — v0.1
-An independent, model-agnostic web runtime for expressive 3D companions, personal assistants, and future interactive games.
+# ViviFrame SDK · v0.2 preview
 
-**Product direction: ViviFrame** — bring your own avatar, AI, and tools. The current v0.1 runtime is the foundation of a customizable companion and workspace integration platform. See the [platform roadmap](docs/ROADMAP.md) and [NERI original demo avatar brief](docs/NERI-MODEL-BRIEF.md), plus the [v0.2 implementation checklist](docs/V0.2-IMPLEMENTATION.md). These describe planned features, not implemented v0.1 capabilities.
+ViviFrame lets you load a local 3D avatar, customize a companion profile and try a task review workflow in your browser. The SDK works independently of the Studio interface.
 
-**Early public source preview (v0.1), not a production release.** The included procedural test avatar is a placeholder, not the planned NERI character. The v0.1 package identifier remains `sei-avatar-sdk` for compatibility. No production model, hair, wardrobe, voice sample, personal data, or credentials are shipped. Load your own self-contained VRM or binary GLB locally.
+![ViviFrame Studio with the procedural test robot and the companion profile editor](docs/studio-preview.jpg)
 
-![Studio](docs/studio-preview.jpg)
+[Mobile preview](docs/studio-mobile.jpg) · [Architecture and privacy](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md) · [Roadmap](docs/ROADMAP.md)
 
-## Quick start
-Node.js 22+ (tested on 24). Run:
+## Getting started
+
+Use Node.js 22+ and a WebGL-capable browser. This preview was tested with Node.js 24.
+
 ```sh
 npm ci
 npm test
 npm run dev
 ```
-Open the address printed by Vite. Select any self-contained `.vrm` or `.glb` (max 100 MB). The model file remains in your page, including its textures. Unsupported expressions remain untouched. A compatible VRM supports semantic face expressions and small idle head motion; a static GLB is displayed without pretending it can speak.
 
-`npm run build` outputs normal web assets and a self-contained `dist/Sei-Avatar-SDK-v0.1.html` for offline viewing on a WebGL-capable browser. Some mobile file viewers disallow script execution: use a normal browser or the local server.
+Open the local address printed by Vite. The first session uses a procedural test robot, the default profile name **NERI**, Korean sample replies and voice off. The original [NERI character and rig](docs/NERI-MODEL-BRIEF.md) are planned for a later milestone.
 
-Offline conversation uses deterministic sample replies, explicitly labeled. Browser TTS depends on installed system voices and may be unavailable; mouth animation is **approximate timing**, not audio-driven phoneme alignment. It works without paid API access. Select emotion/intensity or send a test greeting. You can turn voice off.
- 
-## Optional Grok integration (server-side; opt in)
-1. Run `npm run build` and set `XAI_API_KEY` in your local environment (never put it in the frontend or repository).
-2. Run `npm run server`, and open http://127.0.0.1:4173/.
-3. Select **Grok · local server**, then send a message. Only message text and up to eight recent conversation turns are sent; files remain local. The Responses API asks for a structured `{text, emotion, intensity}` response with `store:false` and a bounded output. This does not represent a guarantee about provider logging or data retention. Live API usage may incur costs. The server binds to loopback and throttles requests. Do not expose it to the internet without authentication, CSRF protection and a server-side quota policy.
+1. **Profile** — Choose a name, reply language (Korean, Japanese or English), personality, expression strength and optional voice. Save applies the settings locally. Import JSON applies a valid profile immediately. Export JSON downloads the current form, including unsaved edits.
+2. **Avatar** — Load a self-contained binary GLB or VRM up to 100 MB. Drag to orbit, scroll to zoom or select an expression. Unavailable channels are crossed out. Static meshes have no synthesized facial motion. You can select embedded animation clips when present.
+3. **Conversation** — Say “hello” or “안녕” for a deterministic sample in your selected language. Personality guidance applies to Grok. Optional browser speech requires a matching installed local voice. Mouth timing is approximate.
+4. **Tasks** — Queue a sample task, start the simulation and show the sample result. Review the outline, then choose **Accept result** or **Simulate failure**. The simulator never runs a tool or contacts an agent.
 
-The live paid API is NOT exercised in CI or in this prototype review; request and response contracts are unit-tested against fixtures. See [Grok structured outputs](https://docs.grok.com/developers/model-capabilities/text/structured-outputs). Default offline mode makes no requests.
+For an offline copy, run `npm run build` and open `dist/ViviFrame-Studio-v0.2.html`. It embeds all runtime code, styles and dependency notices. Some mobile file viewers block scripts or browser storage. Use a normal browser or run `npm run preview` locally.
 
-## Runtime structure
-- `src/core.js`: emotion/state contract, deterministic blink, mouth channel, container validation, semantic aliases.
-- `src/avatar.js`: local GLB/VRM parser, VRM semantic and GLB mesh morph driver, animation clip selection, neutral test avatar. Models are not resculpted.
-- `src/conversation.js`: offline and optional live provider adapters with validated reply schema.
-- `src/studio.js`: interactive reference UI, orbit camera, speech timing.
-- `scripts/server.mjs`: loopback-only optional API gateway, no credentials in bundle.
-- `test/`: unit tests for core, adapter and provider. Run `npm test`.
+## Optional Grok provider
 
-## Next milestones
-1. Integrate a fully licensed rigged character model (head, hair, outfit, validated skeleton/morphs). Preserve the original source. Check real eye blink, vowels, expression and hair motion on mobile and desktop.
-2. Add wardrobe slot manifests and skinned garment swapping, preserve neutral rig and limits; test clothing penetration/performance.
-3. Real-time audio input/output and true audio-driven visemes via authorized Grok Voice adapter; user-controlled memory and app integrations.
-4. Prepare a versioned release and an optional independently redistributable demo model after license and security reviews.
+1. Run `npm run build`. Set `XAI_API_KEY` in the server process environment. Never place credentials in the profile, browser, a Vite variable or source files.
+2. Run `npm run server` and open [the loopback server](http://127.0.0.1:4173/).
+3. Choose **Grok · local server** and press **Send**. Usage may incur charges. The server sends the message, up to eight recent Grok turns, the companion name, reply language and personality to the provider. Model data and simulated tasks stay in the browser.
 
-## Reuse the SDK in another browser app
+Changing providers clears the conversation. Reloading returns to offline mode. Provider failures are displayed in chat. Keep the gateway local. See [data boundaries and limitations](docs/ARCHITECTURE.md) before integrating it.
+
+## Use the SDK in a browser project
+
+The private package retains the `sei-avatar-sdk` identifier and v0.1 exports for local linking. TypeScript consumers should install compatible Three.js types. The following example assumes a file from a user selection and an existing Three.js scene.
+
 ```js
-import { AvatarRuntime, loadAvatarFile, askProvider } from "sei-avatar-sdk";
-const runtime = new AvatarRuntime();
-const avatar = await loadAvatarFile(file); // local File from user selection
-scene.add(avatar.scene); // your Three.js scene
-const reply = await askProvider("hello", { mode: "mock" });
-runtime.setEmotion(reply.emotion, reply.intensity);
-// In your render loop:
-avatar.apply(runtime.update(deltaSeconds), runtime.state, elapsedSeconds, deltaSeconds);
-// Do not forget avatar.dispose() on unload.
-```
-The package entry point and types are available for private local linking. It is marked private to prevent accidental npm publishing. This is an SDK preview, not yet a supported npm package.
+import { AvatarRuntime, loadAvatarFile, askProvider, normalizeProfile } from 'sei-avatar-sdk';
 
-## License
-Source is publicly viewable. No independent redistribution license has been chosen for this project yet. Third-party dependencies retain their respective licenses; the build includes notices. Model and voice assets are not distributed.
+const runtime = new AvatarRuntime();
+const profile = normalizeProfile({ name: 'Mori', language: 'en', emotionScale: 0.8 });
+const avatar = await loadAvatarFile(file);
+scene.add(avatar.scene);
+const reply = await askProvider('hello', { mode: 'mock', profile });
+runtime.setEmotion(reply.emotion, reply.intensity * profile.emotionScale);
+
+// Call on every frame, with times in seconds.
+function update(delta, elapsed) {
+  avatar.apply(runtime.update(delta), runtime.state, elapsed, delta);
+}
+// Call avatar.dispose() when unloading the model.
+```
+
+The task bridge can also run without a renderer.
+
+```js
+import { createDemoBridge, taskSignal } from 'sei-avatar-sdk';
+
+const bridge = createDemoBridge();
+const unsubscribe = bridge.subscribe(task => {
+  const pose = taskSignal(task.state);
+  runtime.setState(pose.state);
+  runtime.setEmotion(pose.emotion, profile.emotionScale);
+});
+const task = bridge.submit({ requestId: 'demo-1', title: 'Draft a check-in' });
+bridge.advance(task.id, 'start');
+const review = bridge.advance(task.id, { type: 'report', summary: 'Sample outline ready.' });
+
+// Attach this to the user's review button.
+function onAccept() {
+  bridge.advance(review.id, { type: 'accept', expectedRevision: review.revision });
+}
+// Call unsubscribe() when closing the panel.
+```
+
+## Distribution
+
+This repository is a public source preview. No independent redistribution license has been selected. The package remains private. Third-party dependencies retain their own licenses. No production model, private character assets, voice samples, API credentials or real workspace connectors ship with this preview.
