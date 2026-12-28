@@ -1,6 +1,8 @@
 # Sei Avatar SDK — v0.1
 An independent, model-agnostic web runtime for expressive 3D companions, personal assistants, and future interactive games.
 
+**Product direction: ViviFrame** (working name) — bring your own avatar, AI, and tools. The current v0.1 runtime is the foundation of a customizable companion and workspace integration platform. See the [platform roadmap](docs/ROADMAP.md) and [NERI original demo avatar brief](docs/NERI-MODEL-BRIEF.md). These describe planned features, not implemented v0.1 capabilities.
+
 **Early public source preview (v0.1), not a production release.** The included procedural test avatar is intentionally not the final Sei character. No production model, hair, wardrobe, voice sample, personal data, or credentials are shipped. Load your own self-contained VRM or binary GLB locally.
 
 ![Studio](docs/studio-preview.jpg)
