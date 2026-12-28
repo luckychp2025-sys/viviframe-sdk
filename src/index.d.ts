@@ -58,3 +58,24 @@ export const DEFAULT_PROFILE: Readonly<CompanionProfile>;
 export function normalizeProfile(input?: unknown): CompanionProfile;
 export function parseProfile(json: string): CompanionProfile;
 export function serializeProfile(profile: Partial<CompanionProfile>): string;
+
+export type TaskState = 'queued' | 'running' | 'awaiting_review' | 'completed' | 'failed';
+export type Task = Readonly<{
+  id: string;
+  requestId: string;
+  title: string;
+  state: TaskState;
+  summary: string;
+  revision: number;
+  updatedAt: number;
+}>;
+export type TaskAction = 'start' | 'report' | 'accept' | 'fail';
+export type TaskEvent = TaskAction | {type: TaskAction; expectedRevision?: number; summary?: string};
+export interface DemoBridge {
+  submit(input: {requestId: string; title: string}): Task;
+  get(id: string): Task;
+  advance(id: string, event: TaskEvent): Task;
+  subscribe(listener: (task: Task) => void): () => void;
+}
+export function createDemoBridge(options?: {now?: () => number; idFactory?: () => string}): DemoBridge;
+export function taskSignal(state: TaskState): {state: AvatarState; emotion: Emotion};
