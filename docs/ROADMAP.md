@@ -1,6 +1,6 @@
 # ViviFrame — platform roadmap
 
-**Working name:** ViviFrame. The current package and repository retain the v0.1 name until branding and package-name checks are complete.
+**Repository:** ViviFrame SDK. The existing v0.1 package identifier remains unchanged for compatibility; npm publication and formal trademark clearance are not complete.
 
 **Vision:** Bring your own avatar, AI, and tools. An independent, model-agnostic platform for customizable 3D AI companions which can also work with the user's own agent and task environment.
 
